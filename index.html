@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BFHL Viewer</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 25px;
+      background: #1e293b;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: #020617;
+      color: #e2e8f0;
+      font-size: 14px;
+      resize: none;
+      box-shadow: inset 0 0 5px rgba(255,255,255,0.05);
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(59,130,246,0.4);
+    }
+
+    .card {
+      margin-top: 15px;
+      padding: 15px;
+      background: #020617;
+      border-radius: 10px;
+      border-left: 4px solid #3b82f6;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.01);
+    }
+
+    .error {
+      color: #f87171;
+      margin-top: 10px;
+    }
+
+    .label {
+      color: #94a3b8;
+    }
+
+    pre {
+      margin-top: 15px;
+      padding: 15px;
+      background: #020617;
+      border-radius: 10px;
+      color: #22c55e;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>BFHL Hierarchy Viewer </h1>
+
+  <div class="container">
+
+    <textarea id="input" placeholder="Example: A->B, A->C, B->D"></textarea>
+
+    <button onclick="send()">Submit</button>
+
+    <div id="error" class="error"></div>
+
+    <div id="result"></div>
+
+  </div>
+
+  <script>
+    async function send() {
+      const errorDiv = document.getElementById("error");
+      const resultDiv = document.getElementById("result");
+
+      errorDiv.innerText = "";
+      resultDiv.innerHTML = "";
+
+      let input = document.getElementById("input").value;
+
+      if (!input) {
+        errorDiv.innerText = "⚠ Please enter some data";
+        return;
+      }
+
+      let data = input.split(",").map(x => x.trim());
+
+      try {
+        const res = await fetch("http://localhost:3000/bfhl", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data })
+        });
+
+        if (!res.ok) throw new Error();
+
+        const json = await res.json();
+
+        // Summary
+        resultDiv.innerHTML += `
+          <div class="card">
+            <div class="label">Summary</div>
+            Trees: ${json.summary.total_trees} <br>
+            Cycles: ${json.summary.total_cycles} <br>
+            Largest Root: ${json.summary.largest_tree_root}
+          </div>
+        `;
+
+        // Hierarchies
+        json.hierarchies.forEach(h => {
+          resultDiv.innerHTML += `
+            <div class="card">
+              <div class="label">Hierarchy</div>
+              Root: <b>${h.root}</b><br>
+              ${h.has_cycle 
+                ? '<span style="color:#f87171">Cycle detected</span>' 
+                : 'Depth: ' + h.depth}
+            </div>
+          `;
+        });
+
+        // JSON View
+        resultDiv.innerHTML += `
+          <pre>${JSON.stringify(json, null, 2)}</pre>
+        `;
+
+      } catch {
+        errorDiv.innerText = "❌ Failed to connect to API";
+      }
+    }
+  </script>
+
+</body>
+</html>
