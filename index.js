@@ -185,9 +185,9 @@ app.post("/bfhl", (req, res) => {
 
 
   res.json({
-    user_id: "yourname_ddmmyyyy",
-    email_id: "your_email@srmist.edu.in",
-    college_roll_number: "your_roll_number",
+    user_id: "vidushisingh_11012005",
+    email_id: "vs3191@srmist.edu.in",
+    college_roll_number: "RA2311003010194",
     hierarchies,
     invalid_entries,
     duplicate_edges,
