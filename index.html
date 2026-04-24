@@ -130,7 +130,6 @@
 
         const json = await res.json();
 
-        // Summary
         resultDiv.innerHTML += `
           <div class="card">
             <div class="label">Summary</div>
@@ -140,7 +139,6 @@
           </div>
         `;
 
-        // Hierarchies
         json.hierarchies.forEach(h => {
           resultDiv.innerHTML += `
             <div class="card">
@@ -153,7 +151,7 @@
           `;
         });
 
-        // Raw JSON
+       
         resultDiv.innerHTML += `
           <pre>${JSON.stringify(json, null, 2)}</pre>
         `;

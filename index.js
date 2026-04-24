@@ -30,7 +30,7 @@ app.post("/bfhl", (req, res) => {
   let seen = new Set();
   let edges = [];
 
-  // ✅ Step 1: Validate + handle duplicates
+
   for (let raw of input) {
     let str = raw.trim();
 
@@ -50,7 +50,7 @@ app.post("/bfhl", (req, res) => {
     edges.push(str);
   }
 
-  // ✅ Step 2: Build graph
+
   let graph = {};
   let childSet = new Set();
   let parentMap = {};
@@ -60,7 +60,6 @@ app.post("/bfhl", (req, res) => {
 
     if (!graph[p]) graph[p] = [];
 
-    // multi-parent rule
     if (parentMap[c]) continue;
 
     graph[p].push(c);
@@ -68,7 +67,7 @@ app.post("/bfhl", (req, res) => {
     childSet.add(c);
   }
 
-  // ✅ Step 3: Collect nodes
+ 
   let nodes = new Set();
   edges.forEach(e => {
     let [p, c] = e.split("->");
@@ -76,12 +75,11 @@ app.post("/bfhl", (req, res) => {
     nodes.add(c);
   });
 
-  // ✅ Step 4: Find roots
   let roots = [...nodes].filter(n => !childSet.has(n));
 
-  // ✅ Step 5: Build tree + detect cycle
+
   const buildTree = (node, visited) => {
-    if (visited.has(node)) return null; // cycle
+    if (visited.has(node)) return null; 
     visited.add(node);
 
     let children = graph[node] || [];
@@ -96,7 +94,7 @@ app.post("/bfhl", (req, res) => {
     return obj;
   };
 
-  // ✅ Step 6: Depth calculation (correct)
+
   const getDepth = (node) => {
     let children = graph[node] || [];
     if (children.length === 0) return 1;
@@ -108,7 +106,6 @@ app.post("/bfhl", (req, res) => {
   let hierarchies = [];
   let visitedGlobal = new Set();
 
-  // helper to mark visited nodes
   const markVisited = (node) => {
     if (visitedGlobal.has(node)) return;
     visitedGlobal.add(node);
@@ -119,7 +116,7 @@ app.post("/bfhl", (req, res) => {
     }
   };
 
-  // ✅ Step 7: Process trees
+
   for (let root of roots) {
     let tree = buildTree(root, new Set());
 
@@ -142,7 +139,7 @@ app.post("/bfhl", (req, res) => {
     markVisited(root);
   }
 
-  // ✅ Step 8: Handle ALL cycles (important)
+
   let unvisited = new Set([...nodes].filter(n => !visitedGlobal.has(n)));
 
   while (unvisited.size > 0) {
@@ -168,7 +165,6 @@ app.post("/bfhl", (req, res) => {
     });
   }
 
-  // ✅ Step 9: Summary
   let total_trees = hierarchies.filter(h => !h.has_cycle).length;
   let total_cycles = hierarchies.filter(h => h.has_cycle).length;
 
@@ -187,7 +183,7 @@ app.post("/bfhl", (req, res) => {
     }
   });
 
-  // ✅ FINAL RESPONSE
+
   res.json({
     user_id: "yourname_ddmmyyyy",
     email_id: "your_email@srmist.edu.in",
