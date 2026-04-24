@@ -38,7 +38,6 @@
       color: #e2e8f0;
       font-size: 14px;
       resize: none;
-      box-shadow: inset 0 0 5px rgba(255,255,255,0.05);
     }
 
     button {
@@ -51,12 +50,11 @@
       color: white;
       font-size: 16px;
       cursor: pointer;
-      transition: 0.3s;
     }
 
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(59,130,246,0.4);
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .card {
@@ -69,6 +67,11 @@
 
     .error {
       color: #f87171;
+      margin-top: 10px;
+    }
+
+    .loading {
+      color: #60a5fa;
       margin-top: 10px;
     }
 
@@ -94,26 +97,32 @@
 
   <div class="container">
     <textarea id="input" placeholder="Example: A->B, A->C, B->D"></textarea>
-    <button onclick="send()">Submit</button>
 
+    <button id="btn" onclick="send()">Submit</button>
+
+    <div id="loading" class="loading"></div>
     <div id="error" class="error"></div>
     <div id="result"></div>
   </div>
 
   <script>
     async function send() {
-      console.log("Button clicked");
-
       const errorDiv = document.getElementById("error");
       const resultDiv = document.getElementById("result");
+      const loadingDiv = document.getElementById("loading");
+      const btn = document.getElementById("btn");
 
       errorDiv.innerText = "";
       resultDiv.innerHTML = "";
+      loadingDiv.innerText = "⏳ Waking up server... please wait";
+      btn.disabled = true;
 
       let input = document.getElementById("input").value;
 
       if (!input) {
+        loadingDiv.innerText = "";
         errorDiv.innerText = "⚠ Please enter some data";
+        btn.disabled = false;
         return;
       }
 
@@ -126,7 +135,9 @@
           body: JSON.stringify({ data })
         });
 
-        if (!res.ok) throw new Error("API Error");
+        loadingDiv.innerText = "";
+
+        if (!res.ok) throw new Error();
 
         const json = await res.json();
 
@@ -151,15 +162,17 @@
           `;
         });
 
-       
         resultDiv.innerHTML += `
           <pre>${JSON.stringify(json, null, 2)}</pre>
         `;
 
       } catch (err) {
+        loadingDiv.innerText = "";
+        errorDiv.innerText = "❌ Server is waking up... try again in a few seconds";
         console.error(err);
-        errorDiv.innerText = "❌ Failed to connect to API";
       }
+
+      btn.disabled = false;
     }
   </script>
 
