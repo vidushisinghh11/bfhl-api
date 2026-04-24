@@ -157,9 +157,9 @@ A->B, A->C, B->D
 
 ##  Author
 
-* Name: Your Name
-* Email: [your_email@srmist.edu.in](mailto:your_email@srmist.edu.in)
-* Roll Number: your_roll_number
+* Name: Vidushi Singh
+* Email: vs3191@srmist.edu.in
+* Roll Number: RA2311003010194
 
 ---
 
