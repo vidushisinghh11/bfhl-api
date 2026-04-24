@@ -127,7 +127,7 @@
       let data = input.split(",").map(x => x.trim());
 
       try {
-        const res = await fetch("http://localhost:3000/bfhl", {
+        const res = await fetch(""https://bfhl-api-85na.onrender.com/bfhl"", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ data })
